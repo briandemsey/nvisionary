@@ -29,6 +29,20 @@ async function start(request, env) {
   }
   if (!phone) return json({ error: "Please enter a valid cell number." }, 400);
 
+  // Rate limits, so the send step cannot be used to run up text or email costs.
+  // Per visitor IP, per cell number and per email address (Cloudflare Rate Limiting binding, per minute).
+  if (env.LIMIT_IP && env.LIMIT_TARGET) {
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    const checks = await Promise.all([
+      env.LIMIT_IP.limit({ key: `ip:${ip}` }),
+      env.LIMIT_TARGET.limit({ key: `phone:${phone}` }),
+      env.LIMIT_TARGET.limit({ key: `email:${email}` }),
+    ]);
+    if (checks.some((c) => !c.success)) {
+      return json({ error: "Too many requests. Please wait a minute and try again." }, 429);
+    }
+  }
+
   const emailCode = randomCode();
   const exp = Math.floor(Date.now() / 1000) + CODE_TTL_SECONDS;
 
