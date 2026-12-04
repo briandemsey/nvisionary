@@ -1,6 +1,7 @@
 {
   "name": "nvisionary-site",
   "compatibility_date": "2026-11-01",
+  "workers_dev": true,
   "assets": { "directory": "./public" },
   "routes": [
     { "pattern": "nvisionary.net", "custom_domain": true },
