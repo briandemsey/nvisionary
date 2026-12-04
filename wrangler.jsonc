@@ -1,8 +1,10 @@
 {
   "name": "nvisionary-site",
+  "main": "src/index.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
-  "assets": { "directory": "./public" },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "send_email": [{ "name": "EMAIL" }],
   "routes": [
     { "pattern": "nvisionary.net", "custom_domain": true },
     { "pattern": "www.nvisionary.net", "custom_domain": true }

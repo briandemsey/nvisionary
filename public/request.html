@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request Entry | Nvisionary</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; min-height: 100%; }
+  html, body, a, button, input, label {
+    cursor: url("assets/mars-cursor.svg?v=3") 10 10, auto;
+  }
+  input { cursor: url("assets/mars-cursor.svg?v=3") 10 10, text; }
+  body {
+    background: #021836;
+    color: rgba(255,255,255,0.9);
+    font-family: "Lexend", "Segoe UI", sans-serif;
+    font-weight: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+  /* The landing image, blurred and darkened so its own lettering does not compete with the form */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -40px;
+    z-index: -1;
+    background:
+      linear-gradient(to bottom, rgba(0,16,44,0.6), rgba(3,8,13,0.9)),
+      url("assets/landing-clean.png?v=5") center / cover no-repeat;
+    filter: blur(14px);
+  }
+  .panel {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 36px 32px;
+    background: rgba(2, 12, 30, 0.72);
+    border: 1px solid rgba(170, 200, 255, 0.18);
+    border-radius: 6px;
+    backdrop-filter: blur(6px);
+  }
+  .brand {
+    margin: 0 0 6px;
+    text-align: center;
+    font-weight: 200;
+    font-size: 26px;
+    letter-spacing: 0.32em;
+    padding-left: 0.32em;
+  }
+  .sub {
+    margin: 0 0 30px;
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.62);
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    margin: 0 0 8px;
+  }
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    margin: 0 0 20px;
+    font: inherit;
+    font-size: 16px;
+    color: #fff;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(170,200,255,0.25);
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  input:focus {
+    border-color: rgba(170,200,255,0.7);
+    box-shadow: 0 0 0 3px rgba(170,200,255,0.12);
+  }
+  input.code { letter-spacing: 0.5em; text-align: center; font-size: 20px; }
+  button {
+    width: 100%;
+    margin-top: 6px;
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+    background: rgba(170,200,255,0.12);
+    border: 1px solid rgba(170,200,255,0.45);
+    border-radius: 4px;
+    transition: background 0.2s ease, text-shadow 0.2s ease;
+  }
+  button:hover:not(:disabled) {
+    background: rgba(170,200,255,0.22);
+    text-shadow: 0 0 10px rgba(170,200,255,0.8);
+  }
+  button:disabled { opacity: 0.5; }
+  .note { font-size: 12px; color: rgba(255,255,255,0.55); margin: -10px 0 20px; }
+  .msg { min-height: 20px; margin: 16px 0 0; font-size: 13px; text-align: center; }
+  .msg.err { color: #ff9b85; }
+  .msg.ok { color: #a9d8ff; }
+  .back { display: block; margin-top: 22px; text-align: center; font-size: 12px;
+          letter-spacing: 0.1em; color: rgba(255,255,255,0.5); text-decoration: none; }
+  .back:hover { color: #fff; }
+  .linkish { background: none; border: none; padding: 0; margin: 14px 0 0; width: auto;
+             font-size: 12px; letter-spacing: 0.08em; text-transform: none;
+             color: rgba(170,200,255,0.8); text-decoration: underline; }
+  .linkish:hover:not(:disabled) { background: none; color: #fff; }
+  .center { text-align: center; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <main class="panel">
+    <h1 class="brand">NVISIONARY</h1>
+
+    <!-- Step 1: email and cell number -->
+    <form id="step1" novalidate>
+      <p class="sub">Request Entry</p>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="phone">Cell number</label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+      <p class="note">We will send a code to each. Message and data rates may apply.</p>
+      <button id="send" type="submit">Send codes</button>
+    </form>
+
+    <!-- Step 2: the two codes -->
+    <form id="step2" novalidate hidden>
+      <p class="sub" id="sentTo"></p>
+      <label for="emailCode">Code from your email</label>
+      <input id="emailCode" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <label for="smsCode">Code from your text message</label>
+      <input id="smsCode" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <button id="verify" type="submit">Verify</button>
+      <div class="center"><button id="restart" class="linkish" type="button">Change email or number</button></div>
+    </form>
+
+    <!-- Step 3: verified -->
+    <section id="done" hidden>
+      <p class="sub">Verified</p>
+      <p class="center">Thank you. Your email and cell number are confirmed.</p>
+    </section>
+
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+    <a class="back" href="/">Return</a>
+  </main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const msg = (text, kind) => { $("msg").textContent = text || ""; $("msg").className = "msg " + (kind || ""); };
+  let token = "";
+
+  async function post(path, body) {
+    const r = await fetch(path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    let data = {};
+    try { data = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+    return data;
+  }
+
+  $("step1").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("email").value.trim();
+    const phone = $("phone").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg("Please enter a valid email address.", "err");
+    if (phone.replace(/\D/g, "").length < 10) return msg("Please enter a valid cell number.", "err");
+    $("send").disabled = true; msg("Sending codes...");
+    try {
+      const data = await post("/api/start", { email, phone });
+      token = data.token;
+      $("sentTo").textContent = "Codes sent to " + data.email + " and " + data.phone;
+      $("step1").hidden = true; $("step2").hidden = false; msg("");
+      $("emailCode").focus();
+    } catch (err) { msg(err.message, "err"); }
+    $("send").disabled = false;
+  });
+
+  $("step2").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const emailCode = $("emailCode").value.trim();
+    const smsCode = $("smsCode").value.trim();
+    if (!/^\d{6}$/.test(emailCode) || !/^\d{6}$/.test(smsCode)) return msg("Each code is 6 digits.", "err");
+    $("verify").disabled = true; msg("Checking...");
+    try {
+      await post("/api/verify", { token, emailCode, smsCode });
+      $("step2").hidden = true; $("done").hidden = false; msg("");
+    } catch (err) { msg(err.message, "err"); }
+    $("verify").disabled = false;
+  });
+
+  $("restart").addEventListener("click", () => {
+    token = ""; $("emailCode").value = ""; $("smsCode").value = "";
+    $("step2").hidden = true; $("step1").hidden = false; msg("");
+  });
+</script>
+</body>
+</html>
