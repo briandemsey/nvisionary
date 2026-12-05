@@ -168,20 +168,25 @@ async function sendEmailCode(env, email, code) {
 
 // ---------- Owner notice ----------
 
-const NOTIFY_TO = "bdemsey@demsey.com";
+const NOTIFY_TO = ["bdemsey@demsey.com", "bdemsey@gmail.com"];
 
 // Tells the site owner who just got in. Best effort: a failed notice never blocks the visitor.
 async function notifyOwner(env, email, phone) {
   try {
     const when = new Date().toLocaleString("en-US", { timeZone: "America/Denver", dateStyle: "medium", timeStyle: "short" }) + " Mountain";
     if (env.DEV_MODE === "1") { console.log(`[DEV] owner notice: ${email} ${phone}`); return; }
-    await env.EMAIL.send({
-      to: NOTIFY_TO,
+    for (const to of NOTIFY_TO) {
+    try {
+    const r = await env.EMAIL.send({
+      to,
       from: FROM_ADDRESS,
       subject: `Nvisionary Entry: ${email}`,
       text: `Someone just entered Nvisionary.\n\nEmail: ${email}\nCell: ${phone}\nTime: ${when}`,
       html: `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;color:#111"><p>Someone just entered Nvisionary.</p><p>Email: <b>${email}</b><br>Cell: <b>${phone}</b><br>Time: ${when}</p></div>`,
     });
+    console.log(`owner notice sent to ${to}: ${JSON.stringify(r)}`);
+    } catch (e) { console.error(`owner notice to ${to} failed: ` + (e && e.message ? e.message : e)); }
+    }
   } catch (e) {
     console.error("owner notice failed: " + (e && e.message ? e.message : e));
   }
