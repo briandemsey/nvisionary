@@ -120,6 +120,7 @@ async function verify(request, env) {
     exp: Math.floor(Date.now() / 1000) + VERIFIED_TTL_SECONDS,
   });
   const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
+  await notifyOwner(env, claims.email, claims.phone);
   return json({ ok: true }, 200, {
     "set-cookie": `nv_session=${session}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${VERIFIED_TTL_SECONDS}${secure}`,
   });
@@ -163,6 +164,27 @@ async function sendEmailCode(env, email, code) {
 <p style="font-size:28px;letter-spacing:6px;font-weight:bold">${code}</p>
 <p style="color:#555">It expires in 10 minutes. If you did not request entry, ignore this email.</p></div>`,
   });
+}
+
+// ---------- Owner notice ----------
+
+const NOTIFY_TO = "bdemsey@demsey.com";
+
+// Tells the site owner who just got in. Best effort: a failed notice never blocks the visitor.
+async function notifyOwner(env, email, phone) {
+  try {
+    const when = new Date().toLocaleString("en-US", { timeZone: "America/Denver", dateStyle: "medium", timeStyle: "short" }) + " Mountain";
+    if (env.DEV_MODE === "1") { console.log(`[DEV] owner notice: ${email} ${phone}`); return; }
+    await env.EMAIL.send({
+      to: NOTIFY_TO,
+      from: FROM_ADDRESS,
+      subject: `Nvisionary Entry: ${email}`,
+      text: `Someone just entered Nvisionary.\n\nEmail: ${email}\nCell: ${phone}\nTime: ${when}`,
+      html: `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;color:#111"><p>Someone just entered Nvisionary.</p><p>Email: <b>${email}</b><br>Cell: <b>${phone}</b><br>Time: ${when}</p></div>`,
+    });
+  } catch (e) {
+    console.error("owner notice failed: " + (e && e.message ? e.message : e));
+  }
 }
 
 // ---------- helpers ----------
