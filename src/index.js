@@ -16,9 +16,35 @@ export default {
     if (url.pathname === "/api/start" && request.method === "POST") return start(request, env);
     if (url.pathname === "/api/verify" && request.method === "POST") return verify(request, env);
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found." }, 404);
-    return env.ASSETS.fetch(request);
+
+    // Only the landing page, the entry form and the files they need are public.
+    // Everything else needs the verified cookie (email code + cell code both accepted).
+    if (PUBLIC_PATHS.has(url.pathname)) return env.ASSETS.fetch(request);
+    if (await hasValidSession(request, env)) {
+      const res = await env.ASSETS.fetch(request);
+      const out = new Response(res.body, res);
+      out.headers.set("cache-control", "private, no-store");
+      return out;
+    }
+    return new Response(null, { status: 302, headers: { location: "/request", "cache-control": "no-store" } });
   },
 };
+
+const PUBLIC_PATHS = new Set([
+  "/", "/index.html", "/request", "/request.html",
+  "/assets/landing-clean.png", "/assets/mars-cursor.svg",
+]);
+
+async function hasValidSession(request, env) {
+  const m = /(?:^|;\s*)nv_session=([^;]+)/.exec(request.headers.get("cookie") || "");
+  if (!m) return false;
+  try {
+    const claims = await unsign(env.SIGNING_KEY, m[1]);
+    return !!(claims && claims.verified === true && claims.exp > Math.floor(Date.now() / 1000));
+  } catch {
+    return false;
+  }
+}
 
 async function start(request, env) {
   const body = await readJson(request);
@@ -67,6 +93,7 @@ async function verify(request, env) {
   const body = await readJson(request);
   const claims = await unsign(env.SIGNING_KEY, String(body.token || ""));
   if (!claims || claims.exp < Math.floor(Date.now() / 1000)) {
+    console.error("verify failed: token invalid or expired");
     return json({ error: "Those codes have expired. Please start again." }, 400);
   }
   const emailCode = String(body.emailCode || "").trim();
@@ -82,9 +109,9 @@ async function verify(request, env) {
   // therefore costs a fresh, approved text message.
   const fail = () => json({ error: "The codes did not match. Please check both and try again." }, 400);
   const smsOk = env.DEV_MODE === "1" ? smsCode === "123456" : await checkSms(env, claims.phone, smsCode);
-  if (!smsOk) return fail();
+  if (!smsOk) { console.error("verify failed: SMS code not approved by Twilio"); return fail(); }
   const emailOk = timingSafeEqual(await hmac(env.SIGNING_KEY, `code|${claims.email}|${emailCode}`), claims.emailCodeHash);
-  if (!emailOk) return fail();
+  if (!emailOk) { console.error("verify failed: email code did not match"); return fail(); }
 
   const session = await sign(env.SIGNING_KEY, {
     email: claims.email,
