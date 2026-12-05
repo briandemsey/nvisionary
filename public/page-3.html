@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nvisionary | Page 3</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; min-height: 100%; }
+  html, body, a { cursor: url("assets/mars-cursor.svg?v=3") 10 10, auto; }
+  body {
+    background: #021836;
+    color: rgba(255,255,255,0.92);
+    font-family: "Lexend", "Segoe UI", sans-serif;
+    font-weight: 300;
+  }
+  /* Full-screen background photo with a soft dark wash so text stays readable */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to bottom, rgba(0,16,44,0.45) 0%, rgba(0,16,44,0.10) 35%, rgba(3,8,13,0.55) 100%),
+      url("assets/page-3-bg.jpg?v=1") center / cover no-repeat;
+  }
+  .page { min-height: 100vh; display: flex; flex-direction: column; }
+  header, footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 40px;
+  }
+  .brand { font-size: 18px; letter-spacing: 0.32em; color: #fff; text-decoration: none; }
+  nav a, footer a {
+    font-size: 13px; letter-spacing: 0.12em; color: rgba(255,255,255,0.82);
+    text-decoration: none; padding: 6px 4px; margin-left: 22px;
+    transition: color 0.25s ease, text-shadow 0.25s ease;
+  }
+  nav a:first-child, footer a:first-child { margin-left: 0; }
+  nav a:hover, footer a:hover, .brand:hover { color: #fff; text-shadow: 0 0 12px rgba(170,200,255,0.8); }
+  nav a[aria-current] { color: #fff; border-bottom: 1px solid rgba(255,255,255,0.7); }
+  main { flex: 1; padding: 0 40px; }
+  /* Page text and images go inside <main> */
+</style>
+</head>
+<body>
+  <div class="bg" role="img" aria-label="A mule deer buck with velvet antlers stands in tall golden grass at sunrise above the Black Hills."></div>
+  <div class="page">
+    <header>
+      <a class="brand" href="/">NVISIONARY</a>
+      <nav>
+        <a href="/page-3" aria-current="page">Page 3</a>
+        <a href="/page-4">Page 4</a>
+      </nav>
+    </header>
+    <main></main>
+    <footer>
+      <a href="/request">Back</a>
+      <a href="/page-4">Next</a>
+    </footer>
+  </div>
+</body>
+</html>
