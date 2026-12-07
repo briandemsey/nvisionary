@@ -202,7 +202,7 @@
     try {
       await post("/api/verify", { token, emailCode, smsCode });
       $("step2").hidden = true; $("done").hidden = false; msg("");
-      setTimeout(() => { location.href = "/page-3"; }, 1500);
+      setTimeout(() => { location.href = "/"; }, 1500);
     } catch (err) { msg(err.message, "err"); }
     $("verify").disabled = false;
   });
