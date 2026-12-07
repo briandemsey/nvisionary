@@ -7,7 +7,7 @@
 // Binding: EMAIL (send_email). Local testing: DEV_MODE=1 in .dev.vars skips real sends and logs the codes.
 
 const CODE_TTL_SECONDS = 10 * 60;
-const VERIFIED_TTL_SECONDS = 24 * 60 * 60;
+const VERIFIED_TTL_SECONDS = 15 * 60;
 const FROM_ADDRESS = { email: "entry@nvisionary.net", name: "Nvisionary" };
 
 export default {
@@ -19,6 +19,19 @@ export default {
 
     // Only the landing page, the entry form and the files they need are public.
     // Everything else needs the verified cookie (email code + cell code both accepted).
+    // A visitor who is already verified goes straight in instead of seeing the code form again.
+    if ((url.pathname === "/request" || url.pathname === "/request.html") && await hasValidSession(request, env)) {
+      return new Response(null, { status: 302, headers: { location: "/page-3", "cache-control": "no-store" } });
+    }
+    // Verified visitors see the same tab bar on the landing page as on every other page.
+    if ((url.pathname === "/" || url.pathname === "/index.html") && await hasValidSession(request, env)) {
+      const res = await env.ASSETS.fetch(request);
+      const headers = new Headers(res.headers);
+      headers.set("cache-control", "private, no-store");
+      return new HTMLRewriter()
+        .on("body", { element(el) { el.append(LANDING_TABS, { html: true }); } })
+        .transform(new Response(res.body, { status: res.status, headers }));
+    }
     if (PUBLIC_PATHS.has(url.pathname)) return env.ASSETS.fetch(request);
     if (await hasValidSession(request, env)) {
       const res = await env.ASSETS.fetch(request);
@@ -29,6 +42,8 @@ export default {
     return new Response(null, { status: 302, headers: { location: "/request", "cache-control": "no-store" } });
   },
 };
+
+const LANDING_TABS = `<nav aria-label="Site" style="position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:flex-end;gap:22px;padding:28px 40px;font:300 13px/1 Lexend,'Segoe UI',sans-serif;letter-spacing:0.12em"><a href="/" style="color:#fff;text-decoration:none;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,0.7)">Home</a><a href="/page-3" style="color:rgba(255,255,255,0.82);text-decoration:none;padding:6px 4px">Page 3</a><a href="/page-4" style="color:rgba(255,255,255,0.82);text-decoration:none;padding:6px 4px">Page 4</a></nav>`;
 
 const PUBLIC_PATHS = new Set([
   "/", "/index.html", "/request", "/request.html",
